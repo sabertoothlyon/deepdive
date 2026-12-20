@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Dive: How Niche Can You Go?</title>
+<meta name="description" content="Answer seven questions. The more niche your answers, the deeper you dive. Find treasure, shipwrecks and sea monsters.">
+<meta property="og:title" content="Deep Dive: How Niche Can You Go?">
+<meta property="og:description" content="Answer seven questions. The more niche your answers, the deeper you dive.">
+<meta property="og:type" content="website">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#021;color:#eaf6ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  canvas{position:fixed;inset:0;display:block}
+  [hidden]{display:none!important}
+  #hud{position:fixed;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 14px 10px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;
+       background:linear-gradient(rgba(0,10,25,.7),rgba(0,10,25,0));pointer-events:none;text-shadow:0 1px 3px #000}
+  #hud .big{font-size:clamp(26px,6vw,40px);font-weight:800;letter-spacing:.5px}
+  #hud .big small{font-size:.45em;font-weight:600;opacity:.85;margin-left:4px}
+  #hud .sub{font-size:13px;opacity:.9}
+  #hud .right{text-align:right;font-size:14px}
+  .card{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));
+        background:rgba(4,18,36,.82);backdrop-filter:blur(8px);border:1px solid rgba(140,210,255,.28);border-radius:18px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #start,#end{top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:92vh;overflow:auto}
+  h1{margin:0 0 6px;font-size:clamp(28px,7vw,40px);line-height:1.05}
+  h1 span{color:#ffd166}
+  p{margin:6px 0;line-height:1.45;color:#cfe6f7}
+  .small{font-size:13px;opacity:.8}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700;color:#04121f;background:#ffd166;transition:transform .08s,filter .15s}
+  button:hover{filter:brightness(1.08)} button:active{transform:scale(.97)}
+  button.alt{background:#1c4a6e;color:#eaf6ff} button.ghost{background:transparent;color:#9fd0f0;border:1px solid #2b5f88}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row>button{flex:1 1 140px}
+  #qtext{font-size:clamp(20px,5vw,26px);font-weight:800;margin:0 0 12px}
+  .ans{display:flex;gap:8px}
+  input{flex:1;min-width:0;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid #2b5f88;background:#06223a;color:#fff;outline:0}
+  input:focus{border-color:#ffd166}
+  #msg{min-height:20px;margin-top:10px;font-size:14px;color:#9fe3ff}#msg.bad{color:#ff9b8a}
+  #banner{position:fixed;top:24%;left:50%;transform:translate(-50%,-10px);max-width:min(520px,92%);text-align:center;font-weight:800;font-size:clamp(17px,4.5vw,22px);
+          padding:14px 18px;border-radius:14px;background:rgba(4,18,36,.88);border:1px solid #3b82b8;opacity:0;pointer-events:none;transition:.35s}
+  #banner.show{opacity:1;transform:translate(-50%,0)}
+  #banner.gold{border-color:#ffd166;color:#ffd166}#banner.treasure{border-color:#ffd166;color:#ffd166}
+  #banner.wreck{border-color:#8ec5ff;color:#cfe6ff}#banner.monster{border-color:#ff6b5e;color:#ff9b8a}
+  .big2{font-size:clamp(44px,12vw,72px);font-weight:900;line-height:1;margin:6px 0 0}
+  .glyphs{font-size:30px;letter-spacing:2px;margin:10px 0}
+  ul#endLog{list-style:none;padding:0;margin:10px 0 0;font-size:13px;max-height:150px;overflow:auto}
+  #endLog li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(140,210,255,.15)}
+  #endLog span{opacity:.7}#endLog b{text-align:right}
+  #hdOdds{grid-column:1/-1}
+</style>
+</head>
+<body>
+<canvas id="sea"></canvas>
+
+<div id="hud" hidden>
+  <div>
+    <div class="big"><span id="hdFt">0</span><small>ft</small></div>
+    <div class="sub"><span id="hdM">0</span> m &nbsp;|&nbsp; <span id="hdFm">0</span> fathoms</div>
+  </div>
+  <div class="right"><div id="hdZone">Sunlight Zone</div><div id="hdQ">Q 1/7</div><div id="hdAir" title="Oxygen">🫧🫧🫧</div></div>
+  <div class="sub" id="hdOdds"></div>
+</div>
+
+<div id="banner"></div>
+
+<section id="start" class="card">
+  <h1>🤿 Deep <span>Dive</span></h1>
+  <p>Seven questions. Answer each one. The more niche your answer, the deeper you sink. Common answers keep you in the shallows. Obscure answers take you toward the trench.</p>
+  <p>Below the light, treasure, shipwrecks and sea monsters wait. The deeper you are, the better the odds.</p>
+  <p class="small">You carry 3 tanks of air. Wrong answers and skips burn one. Unlisted answers are checked against Wikipedia and rated by how obscure the article is.</p>
+  <div class="row">
+    <button id="dailyBtn">Daily Dive</button>
+    <button id="randomBtn" class="alt">Random Dive</button>
+  </div>
+  <p class="small" id="dayLine"></p>
+  <p class="small"><span id="bestLine"></span> &nbsp;|&nbsp; <span id="bankLine"></span></p>
+</section>
+
+<section id="play" class="card" hidden>
+  <h2 id="qtext"></h2>
+  <div class="ans">
+    <input id="answer" type="text" maxlength="70" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type your answer">
+    <button id="goBtn">Dive</button>
+  </div>
+  <div class="row" style="margin-top:8px"><button id="skipBtn" class="ghost">Skip (burns 1 air)</button></div>
+  <div id="msg"></div>
+</section>
+
+<section id="end" class="card" hidden>
+  <p class="small" id="endZone"></p>
+  <div class="big2" id="endDepth"></div>
+  <p id="endAlt"></p>
+  <div class="glyphs" id="endGlyphs"></div>
+  <p><b id="endScore"></b></p>
+  <ul id="endLog"></ul>
+  <div class="row">
+    <button id="shareBtn">Share</button>
+    <button id="copyBtn" class="alt">Copy text</button>
+    <button id="imgBtn" class="alt">Save image</button>
+  </div>
+  <div class="row"><button id="againBtn" class="ghost">Dive again</button></div>
+  <p class="small" id="shareStatus"></p>
+</section>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
