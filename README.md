@@ -1,5 +1,6 @@
-![Deep Dive](https://raw.githubusercontent.com/sabertoothlyon/portfolio/master/images/deepdive.jpg)
 # Deep Dive
+
+![Deep Dive](https://raw.githubusercontent.com/sabertoothlyon/portfolio/master/images/deepdive.jpg)
 
 Seven questions. Answer each one. The more niche your answer, the deeper you sink.
 
